@@ -11,7 +11,7 @@ fi
 
 # Check if the backup directory exists
 if [ ! -d "$backupdir" ]; then
-    echo "Error: The backup directory does not exist." >&2
+    echo "Error: The backup directory does not exist.">&2
     exit 1
 fi
 fun_restore(){
