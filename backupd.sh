@@ -60,7 +60,7 @@ mkdir_fun(){
 fun_backup(){
     # first check if the directory has been edited
     today=$(date "+%Y-%m-%d-%H-%M-%S")
-    rsync -avz "$dir" "$backupdir/$today"
+    rsync -avz "$dir/" "$backupdir/$today"
 }
 
 run_backup
