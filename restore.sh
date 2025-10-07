@@ -3,6 +3,12 @@
 dir=$1
 backupdir=$2
 
+# check number of arguments exactly 2
+if [ "$#" -ne 2 ];then
+    echo "Error: Incorrect Number of arguments, supposed to be 4" >&2
+    exit 1
+fi
+
 
 fun_restore(){
     while true;do
@@ -26,7 +32,7 @@ fun_restore(){
                 # echo "Comparing: when_last_modified=$when_last_modified backup=$backup"
                 if [[ "$when_last_modified" > "$backup" ]];then
                     rsync -avz --delete "$backupdir/$backup/" "$dir"
-                    echo "Restored to a previous version:$backup"
+                    echo "Restored to a previous version: $backup"
                     flag=1
                     break
                 fi
@@ -42,7 +48,7 @@ fun_restore(){
             for backup in $backups; do
                 if [[ "$when_last_modified" < "$backup" ]];then
                     rsync -avz --delete "$backupdir/$backup/" "$dir"
-                    echo "Restored to a next version:$backup"
+                    echo "Restored to a next version: $backup"
                     flag=1
                     break
                 fi

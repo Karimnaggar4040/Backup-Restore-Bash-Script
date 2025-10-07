@@ -8,6 +8,30 @@ info_new="directory_info.new"
 info_last="directory_info.last"
 # backup_modif_log="backup_modif_log"
 
+# check number of arguments exactly 4
+if [ "$#" -ne 4 ];then
+    echo "Error: Incorrect Number of arguments, supposed to be 4" >&2
+    exit 1
+fi
+
+#check if the source directory exists
+if [ ! -d "$dir" ]; then
+    echo "Error: Source directory '$dir' does not exist." >&2
+    exit 1
+fi
+
+# check that the interval of secs is a +ve integer
+if [[ ! "$interval_secs" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: interval-secs must be a positive integer." >&2
+    exit 1
+fi
+
+# check that the max backups number is a +ve integer
+if [[ ! "$max_backups" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: max-backups must be a positive integer." >&2
+    exit 1
+fi
+
 
 run_backup(){
     # Initial : get the initial state, save it and do the first backup
@@ -28,11 +52,11 @@ run_backup(){
             fun_backup
             echo "$directory_info" > "$info_last"
             current_backup_count=$(find "$backupdir" -mindepth 1 -maxdepth 1 -type d | wc -l)
-            echo -e "\nnumber of backups = $current_backup_count\n"
+            # echo -e "\nnumber of backups = $current_backup_count\n"
             if [ "$current_backup_count" -gt "$max_backups" ];
             then 
-                oldest=$(ls -1t "$backupdir" | tail -n 1)
-                echo -e "\nwe are inside the loop\n"
+                oldest=$(ls -1 "$backupdir" | tail -n 1)
+                # echo -e "\nwe are inside the loop\n"
                 rm -r "${backupdir:?}/$oldest"
             fi
         fi
@@ -54,7 +78,7 @@ save_modification(){
 }
 
 mkdir_fun(){
-    mkdir -p "$backupdir/$today"
+    mkdir -p "$backupdir"
 }
 
 fun_backup(){
