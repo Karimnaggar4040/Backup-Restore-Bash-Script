@@ -8,6 +8,7 @@ fun_restore(){
     while true;do
         flag=0
         get_modifitcation
+        echo ""
         echo "Please choose from the following"
         echo "1. Restore the source directory to the most recent version prior to the current"
         echo "2. Restore the source directory to the next available version from the current"
@@ -19,7 +20,8 @@ fun_restore(){
         fi
         
         if [ "$user_choice" -eq 1 ];then
-            backups=$(ls -t "$backupdir")
+            backups=$(ls -r "$backupdir")
+            # echo "$backups"
             for backup in $backups; do
                 # echo "Comparing: when_last_modified=$when_last_modified backup=$backup"
                 if [[ "$when_last_modified" > "$backup" ]];then
@@ -35,7 +37,8 @@ fun_restore(){
             fi
         
         elif [ "$user_choice" -eq 2 ]; then
-            backups=$(ls -rt "$backupdir")
+            backups=$(ls "$backupdir")
+            # echo "$backups"
             for backup in $backups; do
                 if [[ "$when_last_modified" < "$backup" ]];then
                     rsync -avz --delete "$backupdir/$backup/" "$dir"
@@ -47,19 +50,14 @@ fun_restore(){
             if [ $flag -eq 0 ];then
                 echo "No newer backup available to restore"
             fi
-        
-        
-        elif [ "$user_choice" -eq 4 ];then
-            ls -t $backupdir
         fi
-    
-done
+    done
 }
 
 get_modifitcation(){
     epoch_sec_out=$(stat -c %y "$dir")
     # echo "$epoch_sec_out"
     when_last_modified=$(date -d "$epoch_sec_out" +"%Y-%m-%d-%H-%M-%S")
-    echo "$when_last_modified"
+    # echo "$when_last_modified"
 }
 fun_restore
