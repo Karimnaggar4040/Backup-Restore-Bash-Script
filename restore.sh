@@ -5,7 +5,7 @@ backupdir=$2
 
 # check number of arguments exactly 2
 if [ "$#" -ne 2 ];then
-    echo "Error: Incorrect Number of arguments, supposed to be 4" >&2
+    echo "Error: Incorrect Number of arguments, supposed to be 2" >&2
     exit 1
 fi
 
@@ -39,7 +39,7 @@ fun_restore(){
             done
 
             if [ $flag -eq 0 ];then
-                echo "No older backup available to restore"
+                echo "No older backup available to restore."
             fi
         
         elif [ "$user_choice" -eq 2 ]; then
@@ -54,7 +54,7 @@ fun_restore(){
                 fi
             done
             if [ $flag -eq 0 ];then
-                echo "No newer backup available to restore"
+                echo "No newer backup available to restore."
             fi
         fi
     done
