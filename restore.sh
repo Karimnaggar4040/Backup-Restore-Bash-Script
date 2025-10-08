@@ -14,10 +14,26 @@ if [ ! -d "$backupdir" ]; then
     echo "Error: The backup directory does not exist.">&2
     exit 1
 fi
+
+
 fun_restore(){
+    get_modifitcation
+    backups_data=$(ls "$backupdir")
+    backup_found=false
+    for backup in $backups_data;do
+        if [ "$when_last_modified" == "$backup" ];then
+            backup_found=true
+        fi
+    done
+
+    if [ "$backup_found" = false ];then
+        echo "No matching backup found for current state"
+        exit 1
+    fi
+    
     while true;do
         flag=0
-        get_modifitcation
+        
         echo ""
         echo "Please choose from the following"
         echo "1. Restore the source directory to the most recent version prior to the current"
@@ -31,6 +47,7 @@ fun_restore(){
         
         if [ "$user_choice" -eq 1 ];then
             backups=$(ls -r "$backupdir")
+            
             # echo "$backups"
             for backup in $backups; do
                 # echo "Comparing: when_last_modified=$when_last_modified backup=$backup"
