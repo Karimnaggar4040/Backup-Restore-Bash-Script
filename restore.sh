@@ -17,20 +17,13 @@ fi
 
 
 fun_restore(){
-    get_modifitcation
-    backups_data=$(ls "$backupdir")
-    backup_found=false
-    for backup in $backups_data;do
-        if [ "$when_last_modified" == "$backup" ];then
-            backup_found=true
-        fi
-    done
-
-    if [ "$backup_found" = false ];then
-        echo "No matching backup found for current state"
+    backup_state_exist=$(get_modifitcation)
+    # echo "$backup_state_exist"
+    if [ -z "$backup_state_exist" ];then
+        echo "No matching backup found for the current directory state."
         exit 1
     fi
-    
+
     while true;do
         flag=0
         
@@ -51,7 +44,7 @@ fun_restore(){
             # echo "$backups"
             for backup in $backups; do
                 # echo "Comparing: when_last_modified=$when_last_modified backup=$backup"
-                if [[ "$when_last_modified" > "$backup" ]];then
+                if [[ "$backup_state_exist" > "$backup" ]];then
                     rsync -avz --delete "$backupdir/$backup/" "$dir"
                     echo "Restored to a previous version: $backup"
                     flag=1
@@ -67,7 +60,7 @@ fun_restore(){
             backups=$(ls "$backupdir")
             # echo "$backups"
             for backup in $backups; do
-                if [[ "$when_last_modified" < "$backup" ]];then
+                if [[ "$backup_state_exist" < "$backup" ]];then
                     rsync -avz --delete "$backupdir/$backup/" "$dir"
                     echo "Restored to a next version: $backup"
                     flag=1
@@ -82,9 +75,29 @@ fun_restore(){
 }
 
 get_modifitcation(){
-    epoch_sec_out=$(stat -c %y "$dir")
-    # echo "$epoch_sec_out"
-    when_last_modified=$(date -d "$epoch_sec_out" +"%Y-%m-%d-%H-%M-%S")
-    # echo "$when_last_modified"
+    ls -lR "$dir" > /tmp/current_dir_info.txt
+    sed -i '1d' /tmp/current_dir_info.txt
+
+    for backup in $(ls -r "$backupdir"); do
+        # echo "$backup"
+        # echo "inside loop"
+        backup_path="$backupdir/$backup"
+        ls -lR "$backup_path" > /tmp/backup_info.txt
+        sed -i '1d' /tmp/backup_info.txt
+        # echo " "
+        # cat /tmp/backup_info.txt
+         # Compare both listings silently
+        if cmp -s /tmp/current_dir_info.txt /tmp/backup_info.txt; then
+            # echo "found a file return 0"
+            rm /tmp/current_dir_info.txt /tmp/backup_info.txt
+            echo "$backup"
+            return 0
+        fi
+    done
+    # No match found
+    rm /tmp/current_dir_info.txt /tmp/backup_info.txt 2>/dev/null
+    echo ""
+    return 1
+
 }
 fun_restore
