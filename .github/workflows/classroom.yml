@@ -11,18 +11,19 @@ permissions:
 
 jobs:
   run-autograding-tests:
-    runs-on: ubuntu-latest
+    runs-on: docker
+    container: ubuntu:latest
+    
     if: github.actor != 'github-classroom[bot]'
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Disable initramfs update
-        run: sudo sed -i 's/yes/no/g' /etc/initramfs-tools/update-initramfs.conf
+  
       - name: Disable man-db update
-        run: sudo rm -f /var/lib/man-db/auto-update
+        run: rm -f /var/lib/man-db/auto-update
       
       - name: Install Dependencies
-        run: sudo apt-get update && sudo apt-get install -y expect
+        run:  apt-get update &&  apt-get install -y expect
 
       - name: Set up Script Permissions
         run: chmod +x ./**/*.sh
