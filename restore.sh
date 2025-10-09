@@ -5,7 +5,7 @@ backupdir=$2
 
 # check number of arguments exactly 2
 if [ "$#" -ne 2 ];then
-    echo "Error: Incorrect Number of arguments, supposed to be 2" >&2
+    echo "Usage: Error: Incorrect Number of arguments, supposed to be 2" >&2
     exit 1
 fi
 
@@ -15,23 +15,29 @@ if [ ! -d "$backupdir" ]; then
     exit 1
 fi
 
+# Check if the restore directory exists
+if [ ! -d "$dir" ]; then
+    echo "Error: The restore directory does not exist.">&2
+    exit 1
+fi
 
 fun_restore(){
-    backup_state_exist=$(get_modifitcation)
-    # echo "$backup_state_exist"
-    if [ -z "$backup_state_exist" ];then
-        echo "No matching backup found for the current directory state."
-        exit 1
-    fi
 
     while true;do
         flag=0
+        backup_state_exist=$(get_modifitcation)
+        # echo "$backup_state_exist"
+        if [ -z "$backup_state_exist" ];then
+            echo "No matching backup found for current state"
+            exit 1
+        fi
         
         echo ""
         echo "Please choose from the following"
         echo "1. Restore the source directory to the most recent version prior to the current"
         echo "2. Restore the source directory to the next available version from the current"
         echo "3. Break"
+
         read user_choice
         
         if [ "$user_choice" -eq 3 ];then 
