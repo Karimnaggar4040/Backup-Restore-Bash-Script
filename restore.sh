@@ -51,7 +51,8 @@ fun_restore(){
             for backup in $backups; do
                 # echo "Comparing: when_last_modified=$when_last_modified backup=$backup"
                 if [[ "$backup_state_exist" > "$backup" ]];then
-                    rsync -avz --delete "$backupdir/$backup/" "$dir"
+                    rm -r "$dir/"
+                    cp -a "$backupdir/$backup/" "$dir"
                     echo "Restored to a previous version: $backup"
                     flag=1
                     break
@@ -67,7 +68,9 @@ fun_restore(){
             # echo "$backups"
             for backup in $backups; do
                 if [[ "$backup_state_exist" < "$backup" ]];then
-                    rsync -avz --delete "$backupdir/$backup/" "$dir"
+                    # rsync -avz --delete "$backupdir/$backup/" "$dir"
+                    rm -r "$dir/"
+                    cp -a "$backupdir/$backup/" "$dir"
                     echo "Restored to a next version: $backup"
                     flag=1
                     break
